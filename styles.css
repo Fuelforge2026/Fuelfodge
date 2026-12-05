@@ -486,6 +486,21 @@ p {
   letter-spacing: 0.01em;
 }
 
+.hero-quote-banner {
+  inline-size: 100%;
+  border-radius: var(--radius-md);
+  overflow: clip;
+  border: 2px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
+  background-color: var(--bg-surface);
+}
+
+.hero-quote-banner img {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
 .hero-description {
   max-inline-size: 56ch;
   color: var(--text-secondary);
@@ -1396,6 +1411,104 @@ p {
   text-decoration: underline;
   text-underline-offset: 4px;
   font-weight: 600;
+}
+
+.footer-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 44px;
+  padding-inline: 1rem;
+  padding-block: 0.45rem;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  color: #ffffff;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.social-pill:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.social-pill--wa {
+  background-color: #15803d;
+}
+
+.social-pill--ig {
+  background: linear-gradient(135deg, #c026d3 0%, #db2777 55%, #ea580c 100%);
+}
+
+.icon-svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.contact-icon .icon-svg {
+  inline-size: 1.45rem;
+  block-size: 1.45rem;
+}
+
+.location-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.location-input-row input {
+  flex: 1 1 13rem;
+  min-inline-size: 0;
+}
+
+.btn-share-loc {
+  gap: 0.4rem;
+  padding-inline: 1rem;
+  border-radius: var(--radius-sm);
+}
+
+.location-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-start: 0.2rem;
+}
+
+.location-status {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--brand-green);
+}
+
+.location-status[data-state="error"] {
+  color: var(--brand-red);
+}
+
+.location-preview-link {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--brand-green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ==========================================================================

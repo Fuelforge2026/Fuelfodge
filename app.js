@@ -52,9 +52,13 @@
   const detailCartControls = document.getElementById('detail-cart-controls');
   const detailWhatsappLink = document.getElementById('detail-whatsapp-link');
 
-  // Contact & Announcements
+  // Contact, Location & Announcements
   const copyInstaBtn = document.getElementById('copy-insta-btn');
   const copyAddressBtn = document.getElementById('copy-address-btn');
+  const shareLocationBtn = document.getElementById('share-location-btn');
+  const customerLocationInput = document.getElementById('customer-location');
+  const locationStatusEl = document.getElementById('location-status');
+  const previewLocationLink = document.getElementById('preview-location-link');
   const announcer = document.getElementById('status-announcer');
 
   function formatINR(amount) {
@@ -389,10 +393,12 @@
 
     const customerName = nameInput ? nameInput.value.trim() : '';
     const slot = slotInput ? slotInput.value : '';
+    const customerLocation = customerLocationInput ? customerLocationInput.value.trim() : '';
     const notes = notesInput ? notesInput.value.trim() : '';
 
     if (customerName) lines.push(`*Name:* ${customerName}`);
     if (slot) lines.push(`*Timing / Plan:* ${slot}`);
+    if (customerLocation) lines.push(`*Customer Location:* ${customerLocation}`);
     if (notes) lines.push(`*Notes:* ${notes}`);
 
     return lines.join('\n');
@@ -562,6 +568,75 @@
         'Copy Address',
         'Fuel Forge location address copied to clipboard.'
       );
+    });
+  }
+
+  function setLocationStatus(message, isError = false, mapUrl = '') {
+    if (locationStatusEl) {
+      locationStatusEl.textContent = message;
+      if (isError) {
+        locationStatusEl.setAttribute('data-state', 'error');
+      } else {
+        locationStatusEl.removeAttribute('data-state');
+      }
+    }
+    if (previewLocationLink) {
+      if (mapUrl) {
+        previewLocationLink.href = mapUrl;
+        previewLocationLink.hidden = false;
+      } else {
+        previewLocationLink.hidden = true;
+      }
+    }
+  }
+
+  if (shareLocationBtn) {
+    shareLocationBtn.addEventListener('click', () => {
+      if (!('geolocation' in navigator)) {
+        setLocationStatus(
+          'GPS is unavailable in this browser — please type your address or landmark above.',
+          true
+        );
+        return;
+      }
+      shareLocationBtn.disabled = true;
+      setLocationStatus('Detecting your current location...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          shareLocationBtn.disabled = false;
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          const mapsUrl = `https://maps.google.com/?q=${lat},${lng}`;
+          if (customerLocationInput) customerLocationInput.value = mapsUrl;
+          const acc = Math.round(pos.coords.accuracy || 0);
+          const accText = acc > 0 ? ` (±${acc}m)` : '';
+          setLocationStatus(`✓ Location pin attached${accText}. Ready to send on WhatsApp.`, false, mapsUrl);
+          announce('Current GPS location attached to your order.');
+        },
+        (err) => {
+          shareLocationBtn.disabled = false;
+          const reason =
+            err && err.code === 1
+              ? 'Location permission was denied — please type your address or landmark above.'
+              : 'Could not detect GPS location — please type your address or landmark above.';
+          setLocationStatus(reason, true);
+          announce(reason);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    });
+  }
+
+  if (customerLocationInput) {
+    customerLocationInput.addEventListener('input', () => {
+      const val = customerLocationInput.value.trim();
+      if (!val) {
+        setLocationStatus('');
+      } else if (val.startsWith('https://maps.google.com/') || val.startsWith('https://www.google.com/maps')) {
+        setLocationStatus('✓ Map link attached to your order.', false, val);
+      } else {
+        setLocationStatus('✓ Delivery landmark / address will be sent with your order.');
+      }
     });
   }
 
